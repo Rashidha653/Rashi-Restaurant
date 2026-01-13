@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rashi Restaurant | Multimedia Web App</title>
+    <style>
+        :root {
+            --gold: #d4af37; --white: #ffffff; --dark: #121212;
+            --card-bg: #f9f9f9; --text: #333;
+        }
+        body.dark-mode { --bg: var(--dark); --text: var(--white); --card-bg: #1e1e1e; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background-color: var(--bg, var(--white)); color: var(--text); transition: 0.4s; }
+        
+        .hero { position: relative; height: 70vh; display: flex; align-items: center; justify-content: center; overflow: hidden; color: white; text-align: center; }
+        #bg-video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+        .hero-overlay { background: rgba(0, 0, 0, 0.6); padding: 30px; border-radius: 15px; border: 2px solid var(--gold); animation: fadeIn 2s; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 50px; background: #111; color: white; position: sticky; top: 0; z-index: 100; }
+        .logo { height: 50px; transition: transform 0.3s; }
+        .logo:hover { transform: scale(1.1); }
+
+        .menu-container { padding: 40px 10%; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; }
+        
+        .food-card { background: var(--card-bg); border-radius: 15px; padding: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.3s; }
+        .food-card:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3); }
+        .food-card img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; }
+        
+        .btn { background: var(--gold); color: black; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: 0.2s; }
+        .btn:active { transform: scale(0.95); }
+        .cart-count { background: #e74c3c; color: white; padding: 2px 8px; border-radius: 50%; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const App = () => {
+            const [isDarkMode, setIsDarkMode] = useState(false);
+            const [cartCount, setCartCount] = useState(0);
+
+            // Audio with Online Link to bypass local file issues
+            const playSound = () => {
+                const audio = new Audio('https://www.soundjay.com/buttons/sounds/button-16.mp3');
+                audio.play().catch(e => console.log("Click to enable sound"));
+            };
+
+            const menuItems = [
+                { id: 1, name: "Fish Fry", price: 1200, img: "assets/1000272172.jpg" },
+                { id: 2, name: "Chicken Fry", price: 1000, img: "assets/1000272174.jpg" },
+                { id: 3, name: "Italian Burger", price: 780, img: "assets/1000272165.jpg" },
+                { id: 4, name: "Special Pizza", price: 650, img: "assets/1000272167.jpg" },
+                { id: 5, name: "Mango Juice", price: 500, img: "assets/1000272176.jpg" },
+                { id: 6, name: "Chicken Shawarma", price: 350, img: "assets/1000272169.jpg" },
+                { id: 7, name: "Watermelon Juice", price: 300, img: "assets/1000272178.jpg" },
+                { id: 8, name: "Carrot Juice", price: 300, img: "assets/1000272182.jpg" },
+                { id: 9, name: "Banana Juice", price: 150, img: "assets/1000272180.jpg" }
+            ];
+
+            const handleOrder = (name) => {
+                playSound();
+                setCartCount(cartCount + 1);
+                alert(name + " added to cart!");
+            };
+
+            return (
+                <div>
+                    <nav>
+                        <img src="assets/1000272186.jpg" className="logo" alt="Logo" />
+                        <div>
+                            <span style={{marginRight: '10px'}}>🛒 <span className="cart-count">{cartCount}</span></span>
+                            <button className="btn" onClick={() => { playSound(); setIsDarkMode(!isDarkMode); document.body.classList.toggle('dark-mode'); }}>
+                                {isDarkMode ? 'Light' : 'Dark'}
+                            </button>
+                        </div>
+                    </nav>
+
+                    <header className="hero">
+                        <video autoPlay muted loop id="bg-video">
+                            <source src="assets/background.mp4" type="video/mp4" />
+                        </video>
+                        <div className="hero-overlay">
+                            <img src="assets/1000272184.jpg" style={{width:'150px', borderRadius:'10px', marginBottom:'10px'}} />
+                            <h1>Rashi Restaurant</h1>
+                            <p>Fresh Food & Multimedia Experience</p>
+                        </div>
+                    </header>
+
+                    <main className="menu-container">
+                        <div className="menu-grid">
+                            {menuItems.map(item => (
+                                <div key={item.id} className="food-card">
+                                    <img src={item.img} alt={item.name} />
+                                    <h3>{item.name}</h3>
+                                    <p style={{color:'#d4af37', fontWeight:'bold'}}>RS {item.price}</p>
+                                    <button className="btn" onClick={() => handleOrder(item.name)}>Add to Order</button>
+                                </div>
+                            ))}
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
